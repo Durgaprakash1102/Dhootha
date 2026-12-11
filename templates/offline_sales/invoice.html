@@ -1,0 +1,1076 @@
+<!-- templates/offline_sales/invoice.html -->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice #{{ order.invoice_number }}</title>
+    <style>
+        /* ============================================ */
+        /* RESET & BASE                                */
+        /* ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            font-size: 13px;
+            color: #1a1a2e;
+            background: #f5f3f0;
+            padding: 30px 20px;
+            line-height: 1.5;
+        }
+
+        /* ============================================ */
+        /* INVOICE CONTAINER                           */
+        /* ============================================ */
+        .invoice-wrapper {
+            max-width: 820px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 14px;
+            box-shadow: 0 4px 40px rgba(0,0,0,0.04);
+            overflow: hidden;
+            border: 1px solid #e8e4e0;
+        }
+
+        .invoice-inner {
+            padding: 35px 40px 30px;
+            position: relative;
+        }
+
+        /* Top accent bar */
+        .invoice-accent {
+            height: 4px;
+            background: linear-gradient(90deg, #5c121f, #F4B400, #D97706, #5c121f);
+            background-size: 300% 100%;
+        }
+
+      
+
+        /* ============================================ */
+        /* HEADER                                      */
+        /* ============================================ */
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding-bottom: 18px;
+            border-bottom: 2px solid #e8e4e0;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .header-left .logo-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .header-left .logo-row .logo {
+            max-height: 50px;
+            object-fit: contain;
+        }
+
+        .header-left .logo-row .store-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: #5c121f;
+            letter-spacing: -0.5px;
+        }
+
+        .header-left .store-detail {
+            font-size: 11px;
+            color: #5a4f45;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 14px;
+            margin-top: 2px;
+        }
+
+        .header-left .store-detail span {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .header-left .store-detail i {
+            color: #5c121f;
+            opacity: 0.4;
+            font-size: 11px;
+            width: 14px;
+        }
+
+        .header-left .store-detail .gst-badge {
+            background: rgba(92,18,31,0.05);
+            padding: 0 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 10px;
+            color: #5c121f;
+        }
+
+        .header-right {
+            text-align: right;
+            flex-shrink: 0;
+            padding-left: 20px;
+            border-left: 2px solid #e8e4e0;
+        }
+
+        .header-right .invoice-badge {
+            display: inline-block;
+            background: #5c121f;
+            color: #ffffff;
+            padding: 4px 20px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-bottom: 6px;
+        }
+
+        .header-right .invoice-number {
+            font-size: 14px;
+            color: #1a1a2e;
+            font-weight: 600;
+        }
+
+        .header-right .invoice-number span {
+            color: #5c121f;
+            font-weight: 700;
+        }
+
+        .header-right .invoice-meta {
+            font-size: 12px;
+            color: #8a7f75;
+            margin-top: 3px;
+        }
+
+        .header-right .invoice-meta .dot {
+            display: inline-block;
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: #8a7f75;
+            margin: 0 6px;
+            opacity: 0.4;
+        }
+
+        /* ============================================ */
+        /* BILL TO - Clean Minimal Design              */
+        /* ============================================ */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+            padding: 0 0 18px 0;
+            border-bottom: 1px solid #e8e4e0;
+        }
+
+        .info-block .info-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #8a7f75;
+            margin-bottom: 6px;
+        }
+
+        .info-block .info-label i {
+            margin-right: 4px;
+            opacity: 0.4;
+        }
+
+        .info-block .info-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a2e;
+            line-height: 1.5;
+        }
+
+        .info-block .info-value .sub-text {
+            font-weight: 400;
+            font-size: 12px;
+            color: #5a4f45;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .info-block .info-value .sub-text i {
+            width: 14px;
+            opacity: 0.4;
+            margin-right: 3px;
+        }
+
+        .info-block .info-value .payment-status {
+            display: inline-block;
+            padding: 3px 16px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .info-block .info-value .payment-status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .info-block-right {
+            text-align: right;
+        }
+
+        .info-block-right .info-value .sub-text {
+            text-align: right;
+        }
+
+        /* ============================================ */
+        /* TABLE                                       */
+        /* ============================================ */
+        .table-wrap {
+            overflow-x: auto;
+            margin-bottom: 20px;
+            border: 1px solid #e8e4e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .invoice-table thead {
+            background: #5c121f;
+        }
+
+        .invoice-table thead th {
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+            border: none;
+        }
+
+        .invoice-table thead th:last-child {
+            text-align: right;
+        }
+
+        .invoice-table tbody td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #e8e4e0;
+            color: #1a1a2e;
+            vertical-align: middle;
+        }
+
+        .invoice-table tbody td:last-child {
+            text-align: right;
+            font-weight: 600;
+            color: #5c121f;
+        }
+
+        .invoice-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .invoice-table tbody tr:hover {
+            background: #f8f6f4;
+        }
+
+        .invoice-table .item-name {
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+
+        .invoice-table .item-meta {
+            font-size: 11px;
+            color: #8a7f75;
+            display: block;
+            margin-top: 1px;
+        }
+
+        .invoice-table .item-discount {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .invoice-table .item-discount .none {
+            color: #8a7f75;
+            font-weight: 400;
+        }
+
+        /* ============================================ */
+        /* TOTALS - Clean Minimal Design               */
+        /* ============================================ */
+        .totals-wrap {
+            display: flex;
+            justify-content: flex-end;
+            padding-top: 0;
+            margin-top: 0;
+        }
+
+        .totals-box {
+            width: 280px;
+        }
+
+        .totals-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            font-size: 13px;
+            color: #1a1a2e;
+            border-bottom: 1px dashed #f0edeb;
+        }
+
+        .totals-row:last-of-type {
+            border-bottom: none;
+        }
+
+        .totals-row .label {
+            color: #5a4f45;
+        }
+
+        .totals-row .value {
+            font-weight: 500;
+        }
+
+        .totals-row.discount .value {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .totals-row.grand {
+            padding-top: 10px;
+            border-top: 2px solid #5c121f;
+            border-bottom: none;
+            margin-top: 2px;
+        }
+
+        .totals-row.grand .label {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+
+        .totals-row.grand .value {
+            font-size: 22px;
+            font-weight: 800;
+            color: #5c121f;
+        }
+
+        .totals-row .savings {
+            font-size: 12px;
+            color: #28a745;
+            font-weight: 600;
+            text-align: right;
+            margin-top: 4px;
+            padding-top: 6px;
+            border-top: 1px dashed rgba(40,167,69,0.15);
+        }
+
+        .totals-row .savings i {
+            margin-right: 4px;
+        }
+
+        /* ============================================ */
+        /* PAYMENT FOOTER                              */
+        /* ============================================ */
+        .payment-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid #e8e4e0;
+        }
+
+        .payment-footer .left {
+            font-size: 12px;
+            color: #5a4f45;
+        }
+
+        .payment-footer .left strong {
+            color: #1a1a2e;
+        }
+
+        .payment-footer .left .sep {
+            display: inline-block;
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: #8a7f75;
+            margin: 0 8px;
+            opacity: 0.3;
+        }
+
+        .payment-footer .right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: #8a7f75;
+            background: #f8f6f4;
+            padding: 3px 16px;
+            border-radius: 20px;
+            border: 1px solid #e8e4e0;
+        }
+
+        .payment-footer .right i {
+            color: #28a745;
+        }
+
+        /* ============================================ */
+        /* TERMS & CONDITIONS                          */
+        /* ============================================ */
+        .terms-box {
+            margin-top: 16px;
+            padding: 12px 18px;
+            background: #f8f6f4;
+            border-radius: 8px;
+            border: 1px solid #e8e4e0;
+        }
+
+        .terms-box .terms-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #8a7f75;
+            margin-bottom: 3px;
+        }
+
+        .terms-box .terms-label i {
+            margin-right: 4px;
+        }
+
+        .terms-box .terms-text {
+            font-size: 12px;
+            color: #5a4f45;
+            line-height: 1.6;
+        }
+
+        /* ============================================ */
+        /* FOOTER                                      */
+        /* ============================================ */
+        .invoice-footer {
+            text-align: center;
+            margin-top: 22px;
+            padding-top: 16px;
+            border-top: 1px solid #e8e4e0;
+        }
+
+        .invoice-footer .footer-text {
+            font-size: 12px;
+            color: #8a7f75;
+        }
+
+        .invoice-footer .thank-you {
+            font-family: 'Playfair Display', serif;
+            font-size: 17px;
+            font-weight: 700;
+            color: #5c121f;
+            margin-top: 4px;
+        }
+
+        .invoice-footer .thank-you .gold {
+            color: #F4B400;
+        }
+
+        /* ============================================ */
+        /* WATERMARK                                   */
+        /* ============================================ */
+        .watermark {
+            position: absolute;
+            bottom: 35px;
+            right: 35px;
+            font-size: 65px;
+            font-weight: 900;
+            color: rgba(92,18,31,0.02);
+            pointer-events: none;
+            font-family: 'Playfair Display', serif;
+            transform: rotate(-6deg);
+            z-index: 0;
+        }
+
+        .invoice-inner {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ============================================ */
+        /* PRINT STYLES                                */
+        /* ============================================ */
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            body {
+                background: #ffffff;
+                padding: 0;
+                margin: 0;
+            }
+
+            .invoice-wrapper {
+                border: none;
+                border-radius: 0;
+                box-shadow: none;
+                max-width: 100%;
+                page-break-after: avoid;
+            }
+
+            .invoice-inner {
+                padding: 30px 35px;
+                margin-top: 0;
+                padding-top: 30px;
+            }
+
+            .invoice-wrapper + .invoice-wrapper {
+                margin-top: 20px;
+            }
+
+            .invoice-accent {
+                display: none;
+            }
+
+            .invoice-table thead {
+                background: #5c121f !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .invoice-table thead th {
+                color: #ffffff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .info-grid {
+                border-bottom: 1px solid #e8e4e0 !important;
+            }
+
+            .watermark {
+                display: none;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .header-right .invoice-badge {
+                background: #5c121f !important;
+                color: #ffffff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .header-left .logo-row .store-name {
+                color: #5c121f !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .invoice-footer .thank-you {
+                color: #5c121f !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .invoice-footer .thank-you .gold {
+                color: #F4B400 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .payment-footer .right {
+                background: #f8f6f4 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .invoice-header {
+                page-break-after: avoid;
+            }
+
+            .info-grid {
+                page-break-after: avoid;
+            }
+
+            .table-wrap {
+                page-break-inside: avoid;
+            }
+
+            .invoice-table tbody tr {
+                page-break-inside: avoid;
+            }
+
+            .totals-wrap {
+                page-break-after: avoid;
+            }
+
+            .payment-footer {
+                page-break-after: avoid;
+            }
+
+            .invoice-footer {
+                page-break-after: avoid;
+            }
+
+            .page-break {
+                page-break-before: always;
+                margin-top: 20px;
+            }
+        }
+
+        /* ============================================ */
+        /* RESPONSIVE                                  */
+        /* ============================================ */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .invoice-inner {
+                padding: 18px 16px;
+            }
+
+            .invoice-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+
+            .header-right {
+                text-align: left;
+                padding-left: 0;
+                border-left: none;
+                border-top: 2px solid #e8e4e0;
+                padding-top: 12px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+                padding-bottom: 14px;
+            }
+
+            .info-block-right {
+                text-align: left;
+            }
+
+            .info-block-right .info-value .sub-text {
+                text-align: left;
+            }
+
+            .totals-wrap {
+                justify-content: flex-start;
+            }
+
+            .totals-box {
+                width: 100%;
+            }
+
+            .payment-footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .payment-footer .left .sep {
+                display: none;
+            }
+
+            .payment-footer .left span {
+                display: block;
+                margin: 2px 0;
+            }
+
+            .invoice-table thead th,
+            .invoice-table tbody td {
+                padding: 7px 10px;
+                font-size: 12px;
+            }
+
+            .header-left .logo-row .store-name {
+                font-size: 20px;
+            }
+
+            .header-left .store-detail {
+                font-size: 10px;
+                gap: 2px 10px;
+            }
+
+            .totals-row.grand .value {
+                font-size: 18px;
+            }
+
+            .watermark {
+                display: none;
+            }
+
+            .terms-box {
+                padding: 10px 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .invoice-inner {
+                padding: 12px 10px;
+            }
+
+            .invoice-table thead th,
+            .invoice-table tbody td {
+                padding: 5px 8px;
+                font-size: 11px;
+            }
+
+            .header-left .logo-row .store-name {
+                font-size: 17px;
+            }
+
+            .header-left .logo-row .logo {
+                max-height: 36px;
+            }
+
+            .header-right .invoice-badge {
+                font-size: 11px;
+                padding: 3px 14px;
+            }
+
+            .header-right .invoice-number {
+                font-size: 13px;
+            }
+
+            .info-block .info-value {
+                font-size: 13px;
+            }
+
+            .totals-row {
+                font-size: 12px;
+            }
+
+            .totals-row.grand .value {
+                font-size: 16px;
+            }
+
+            .invoice-footer .thank-you {
+                font-size: 15px;
+            }
+
+            .payment-footer .left {
+                font-size: 11px;
+            }
+
+            .payment-footer .right {
+                font-size: 10px;
+                padding: 2px 12px;
+            }
+
+            .terms-box .terms-text {
+                font-size: 11px;
+            }
+        }
+
+        @media print and (max-width: 768px) {
+            .invoice-inner {
+                padding: 20px 16px;
+            }
+
+            .invoice-header {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .header-right {
+                text-align: right;
+                border-left: 2px solid #e8e4e0;
+                border-top: none;
+                padding-left: 16px;
+                padding-top: 0;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .info-block-right {
+                text-align: right;
+            }
+
+            .info-block-right .info-value .sub-text {
+                text-align: right;
+            }
+
+            .totals-box {
+                width: 280px;
+            }
+        }
+
+        @media print and (max-width: 480px) {
+            .invoice-inner {
+                padding: 14px 10px;
+            }
+
+            .invoice-header {
+                flex-direction: column;
+            }
+
+            .header-right {
+                border-left: none;
+                border-top: 2px solid #e8e4e0;
+                padding-left: 0;
+                padding-top: 10px;
+                text-align: left;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .info-block-right {
+                text-align: left;
+            }
+
+            .info-block-right .info-value .sub-text {
+                text-align: left;
+            }
+
+            .totals-box {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="invoice-wrapper">
+        <!-- Accent Bar -->
+        <div class="invoice-accent"></div>
+
+        <!-- Main Content -->
+        <div class="invoice-inner">
+            <!-- Watermark -->
+            <div class="watermark">INVOICE</div>
+
+            <!-- ============================================ -->
+            <!-- HEADER                                      -->
+            <!-- ============================================ -->
+            <div class="invoice-header">
+                <div class="header-left">
+                    <div class="logo-row">
+                        {% if store.store_logo %}
+                            <img src="{{ store.store_logo.url }}" alt="{{ store.store_name }}" class="logo">
+                        {% endif %}
+                        <div class="store-name">{{ store.store_name }}</div>
+                    </div>
+                    <div class="store-detail">
+                        {% if store.store_address %}
+                            <span><i class="fas fa-map-pin"></i> {{ store.store_address|truncatechars:35 }}</span>
+                        {% endif %}
+                        {% if store.store_phone %}
+                            <span><i class="fas fa-phone"></i> {{ store.store_phone }}</span>
+                        {% endif %}
+                        {% if store.store_email %}
+                            <span><i class="fas fa-envelope"></i> {{ store.store_email }}</span>
+                        {% endif %}
+                        {% if store.gst_number %}
+                            <span class="gst-badge"><i class="fas fa-file-invoice"></i> GST: {{ store.gst_number }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="header-right">
+                    <div class="invoice-badge">INVOICE</div>
+                    <div class="invoice-number"># <span>{{ order.invoice_number }}</span></div>
+                    <div class="invoice-meta">
+                        {{ order.created_at|date:"d M, Y" }}
+                        <span class="dot"></span>
+                        Order #{{ order.order_number }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================ -->
+            <!-- BILL TO & PAYMENT - Clean Layout            -->
+            <!-- ============================================ -->
+            <div class="info-grid">
+                <div class="info-block">
+                    <div class="info-label"><i class="fas fa-user"></i> Bill To</div>
+                    <div class="info-value">
+                        {{ order.customer_name }}
+                        {% if order.customer_phone %}
+                            <span class="sub-text"><i class="fas fa-phone"></i> {{ order.customer_phone }}</span>
+                        {% endif %}
+                        {% if order.customer_email %}
+                            <span class="sub-text"><i class="fas fa-envelope"></i> {{ order.customer_email }}</span>
+                        {% endif %}
+                        {% if order.customer_address %}
+                            <span class="sub-text"><i class="fas fa-map-pin"></i> {{ order.customer_address|linebreaksbr }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="info-block info-block-right">
+                    <div class="info-label"><i class="fas fa-credit-card"></i> Payment</div>
+                    <div class="info-value">
+                        <span class="payment-status {% if order.payment_status == 'paid' %}paid{% else %}pending{% endif %}">
+                            {{ order.get_payment_status_display }}
+                        </span>
+                        <span class="sub-text"><i class="fas fa-wallet"></i> {{ order.get_payment_method_display }}</span>
+                        {% if order.payment_reference %}
+                            <span class="sub-text"><i class="fas fa-hashtag"></i> Ref: {{ order.payment_reference }}</span>
+                        {% endif %}
+                        {% if order.paid_at %}
+                            <span class="sub-text"><i class="fas fa-clock"></i> {{ order.paid_at|date:"d M, Y H:i" }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================ -->
+            <!-- ITEMS TABLE                                 -->
+            <!-- ============================================ -->
+            <div class="table-wrap">
+                <table class="invoice-table">
+                    <thead>
+                        <tr>
+                            <th style="width:36%;">Item</th>
+                            <th style="width:11%;">Qty</th>
+                            <th style="width:16%;">Price</th>
+                            <th style="width:16%;">Discount</th>
+                            <th style="width:21%;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>
+                                <span class="item-name">{{ item.product_name }}</span>
+                                {% if item.sku %}
+                                    <span class="item-meta">SKU: {{ item.sku }}</span>
+                                {% endif %}
+                                {% if item.barcode_text %}
+                                    <span class="item-meta">Barcode: {{ item.barcode_text }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ item.quantity }}</td>
+                            <td>₹{{ item.original_price|floatformat:2 }}</td>
+                            <td>
+                                {% if item.discount > 0 %}
+                                    <span class="item-discount">₹{{ item.discount|floatformat:2 }}</span>
+                                {% else %}
+                                    <span class="item-discount"><span class="none">—</span></span>
+                                {% endif %}
+                            </td>
+                            <td>₹{{ item.total|floatformat:2 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================ -->
+            <!-- TOTALS - Clean Minimal                       -->
+            <!-- ============================================ -->
+            <div class="totals-wrap">
+                <div class="totals-box">
+                    <div class="totals-row">
+                        <span class="label">Subtotal</span>
+                        <span class="value">₹{{ subtotal|floatformat:2 }}</span>
+                    </div>
+                    {% if order.product_discount_total > 0 %}
+                    <div class="totals-row discount">
+                        <span class="label">Product Discount</span>
+                        <span class="value">−₹{{ order.product_discount_total|floatformat:2 }}</span>
+                    </div>
+                    {% endif %}
+                    {% if order.offer_discount > 0 %}
+                    <div class="totals-row discount">
+                        <span class="label">Offer Discount</span>
+                        <span class="value">−₹{{ order.offer_discount|floatformat:2 }}</span>
+                    </div>
+                    {% endif %}
+                    {% if order.coupon_discount > 0 %}
+                    <div class="totals-row discount">
+                        <span class="label">Coupon Discount</span>
+                        <span class="value">−₹{{ order.coupon_discount|floatformat:2 }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="totals-row grand">
+                        <span class="label">Grand Total</span>
+                        <span class="value">₹{{ total|floatformat:2 }}</span>
+                    </div>
+                    {% if order.total_discount > 0 %}
+                    <div class="totals-row savings">
+                        <i class="fas fa-gift"></i> You saved ₹{{ order.total_discount|floatformat:2 }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- ============================================ -->
+            <!-- PAYMENT FOOTER                              -->
+            <!-- ============================================ -->
+            <div class="payment-footer">
+                <div class="left">
+                    <strong>Amount Paid:</strong> ₹{{ order.total_amount|floatformat:2 }}
+                    {% if order.paid_at %}
+                        <span class="sep"></span>
+                        <span><strong>Paid On:</strong> {{ order.paid_at|date:"d M, Y H:i" }}</span>
+                    {% endif %}
+                </div>
+                <div class="right">
+                    <i class="fas fa-shield-alt"></i> Secure
+                    <span style="opacity:0.2;margin:0 4px;">•</span>
+                    <i class="fas fa-lock"></i> Encrypted
+                </div>
+            </div>
+
+            <!-- ============================================ -->
+            <!-- TERMS & CONDITIONS                          -->
+            <!-- ============================================ -->
+            {% if store.terms_conditions %}
+            <div class="terms-box">
+                <div class="terms-label"><i class="fas fa-file-contract"></i> Terms &amp; Conditions</div>
+                <div class="terms-text">{{ store.terms_conditions|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+
+            <!-- ============================================ -->
+            <!-- FOOTER                                      -->
+            <!-- ============================================ -->
+            <div class="invoice-footer">
+                {% if store.footer_text %}
+                    <div class="footer-text">{{ store.footer_text }}</div>
+                {% endif %}
+                <div class="thank-you">
+                    Thank you <span class="gold">✦</span> for your business!
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,20 @@
+:root {
+    --primary: #1D4A8D;
+    --secondary: #F58220;
+    --accent: #E96F16;
+
+    --text-dark: #202B3C;
+    --text-light: #687587;
+    --text-white: #ffffff;
+
+    --bg-white: #ffffff;
+    --bg-light: #F3F6FA;
+
+    --border: #E2E8F0;
+
+    --shadow: 0 6px 28px rgba(29, 74, 141, 0.09);
+
+    --radius: 50px;
+
+    --transition: 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}

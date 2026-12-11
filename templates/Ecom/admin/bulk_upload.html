@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Bulk Upload</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f6f8;
+            color: #222;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        h1 {
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.06);
+        }
+
+        .upload-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .upload-box {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            background: #fafafa;
+        }
+
+        .upload-box h3 {
+            margin-top: 0;
+        }
+
+        .upload-box p {
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .template-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        select,
+        input[type=file] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: white;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .radio-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            background: #fafafa;
+        }
+
+        .radio-card input {
+            margin-right: 8px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-success {
+            background: #16a34a;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .info {
+            padding: 15px;
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .warning {
+            padding: 15px;
+            background: #fff7ed;
+            border-left: 4px solid #f97316;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            background: #fee2e2;
+            padding: 15px;
+            border-left: 4px solid #dc2626;
+            margin-bottom: 10px;
+        }
+
+        @media(max-width: 850px) {
+
+            .upload-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>
+        Bulk Upload
+    </h1>
+
+    <div class="subtitle">
+        Import categories, subcategories and smart products.
+    </div>
+
+
+    {% if messages %}
+
+        <div class="messages">
+
+            {% for message in messages %}
+
+                <div class="message">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- MODULES -->
+
+    <div class="card">
+
+        <h2>
+            Bulk Upload Modules
+        </h2>
+
+        <div class="upload-grid">
+
+            <div class="upload-box">
+
+                <h3>
+                    Categories
+                </h3>
+
+                <p>
+                    Import multiple categories and category images.
+                </p>
+
+                <strong>
+                    Excel / ZIP
+                </strong>
+
+            </div>
+
+
+            <div class="upload-box">
+
+                <h3>
+                    Subcategories
+                </h3>
+
+                <p>
+                    Import multiple subcategories with their
+                    category relationships and images.
+                </p>
+
+                <strong>
+                    Excel / ZIP
+                </strong>
+
+            </div>
+
+
+            <div class="upload-box">
+
+                <h3>
+                    Smart Products
+                </h3>
+
+                <p>
+                    Import products, variants, multiple product
+                    images, variant images and stock.
+                </p>
+
+                <strong>
+                    ZIP
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- TEMPLATES -->
+
+    <div class="card">
+
+        <h2>
+            Download Templates
+        </h2>
+
+        <div class="template-buttons">
+
+            <a
+                href="{% url 'Ecom:bulk_download_template' 'category' %}"
+                class="btn btn-primary"
+            >
+                Category Template
+            </a>
+
+
+            <a
+                href="{% url 'Ecom:bulk_download_template' 'subcategory' %}"
+                class="btn btn-primary"
+            >
+                Subcategory Template
+            </a>
+
+
+            <a
+                href="{% url 'Ecom:bulk_download_template' 'product' %}"
+                class="btn btn-primary"
+            >
+                Smart Product Template
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- UPLOAD FORM -->
+
+    <div class="card">
+
+        <h2>
+            Upload File
+        </h2>
+
+
+        <div class="info">
+
+            <strong>
+                Workflow:
+            </strong>
+
+            Upload → Validate → Preview → Confirm → Import
+
+            <br><br>
+
+            The database is not changed during validation.
+
+        </div>
+
+
+        <div class="warning">
+
+            <strong>
+                Image imports:
+            </strong>
+
+            If your Excel contains images, upload a ZIP containing
+            the Excel workbook and image folders.
+
+        </div>
+
+
+        <form
+            method="POST"
+            action="{% url 'Ecom:bulk_import_validate' %}"
+            enctype="multipart/form-data"
+        >
+
+            {% csrf_token %}
+
+
+            <div class="form-group">
+
+                <label>
+                    Upload Type
+                </label>
+
+                <select
+                    name="upload_type"
+                    required
+                >
+
+                    <option value="">
+                        Select type
+                    </option>
+
+                    <option value="category">
+                        Categories
+                    </option>
+
+                    <option value="subcategory">
+                        Subcategories
+                    </option>
+
+                    <option value="product">
+                        Smart Products
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    File
+                </label>
+
+                <input
+                    type="file"
+                    name="bulk_file"
+                    accept=".xlsx,.zip"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Import Mode
+                </label>
+
+
+                <div class="radio-group">
+
+
+                    <label class="radio-card">
+
+                        <input
+                            type="radio"
+                            name="import_mode"
+                            value="create"
+                            checked
+                        >
+
+                        Create Only
+
+                    </label>
+
+
+                    <label class="radio-card">
+
+                        <input
+                            type="radio"
+                            name="import_mode"
+                            value="update"
+                        >
+
+                        Create + Update
+
+                    </label>
+
+
+                </div>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label class="radio-card">
+
+                    <input
+                        type="checkbox"
+                        name="strict_mode"
+                        value="1"
+                        checked
+                    >
+
+                    Strict Import
+
+                    <br>
+
+                    <small>
+                        If validation fails, nothing will be imported.
+                    </small>
+
+                </label>
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="btn btn-success"
+            >
+                Validate File
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

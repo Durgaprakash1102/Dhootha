@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Bulk Import Result
+    </title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f6f8;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.06);
+        }
+
+        .status {
+            padding: 25px;
+            text-align: center;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .success {
+            background: #f0fdf4;
+            color: #166534;
+        }
+
+        .failed {
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns:
+                repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat {
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .title {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .value {
+            font-size: 28px;
+            font-weight: bold;
+            margin-top: 7px;
+        }
+
+        .green {
+            color: #16a34a;
+        }
+
+        .blue {
+            color: #2563eb;
+        }
+
+        .red {
+            color: #dc2626;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #f3f4f6;
+        }
+
+        .error-box {
+            background: #fef2f2;
+            border-left: 5px solid #dc2626;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            border: 0;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        @media(max-width: 800px) {
+
+            .stats {
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+        }
+
+        @media(max-width: 500px) {
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+
+        {% if success %}
+
+            <div class="status success">
+
+                <h1>
+                    IMPORT COMPLETED
+                </h1>
+
+                <p>
+                    The bulk import was successfully completed.
+                </p>
+
+            </div>
+
+        {% else %}
+
+            <div class="status failed">
+
+                <h1>
+                    IMPORT FAILED
+                </h1>
+
+                <p>
+                    No changes were made by the failed transaction.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+
+        <div class="stats">
+
+
+            <div class="stat">
+
+                <div class="title">
+                    Total
+                </div>
+
+                <div class="value blue">
+                    {{ total_records|default:0 }}
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="title">
+                    Created
+                </div>
+
+                <div class="value green">
+                    {{ created_count|default:0 }}
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="title">
+                    Updated
+                </div>
+
+                <div class="value blue">
+                    {{ updated_count|default:0 }}
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="title">
+                    Failed
+                </div>
+
+                <div class="value red">
+                    {{ failed_count|default:0 }}
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+        <h2>
+            Import Summary
+        </h2>
+
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>
+                        Type
+                    </th>
+
+                    <th>
+                        Created
+                    </th>
+
+                    <th>
+                        Updated
+                    </th>
+
+                    <th>
+                        Failed
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+
+                <tr>
+
+                    <td>
+                        Categories
+                    </td>
+
+                    <td>
+                        {{ categories_created|default:0 }}
+                    </td>
+
+                    <td>
+                        {{ categories_updated|default:0 }}
+                    </td>
+
+                    <td class="red">
+                        {{ categories_failed|default:0 }}
+                    </td>
+
+                </tr>
+
+
+                <tr>
+
+                    <td>
+                        Subcategories
+                    </td>
+
+                    <td>
+                        {{ subcategories_created|default:0 }}
+                    </td>
+
+                    <td>
+                        {{ subcategories_updated|default:0 }}
+                    </td>
+
+                    <td class="red">
+                        {{ subcategories_failed|default:0 }}
+                    </td>
+
+                </tr>
+
+
+                <tr>
+
+                    <td>
+                        Products
+                    </td>
+
+                    <td>
+                        {{ products_created|default:0 }}
+                    </td>
+
+                    <td>
+                        {{ products_updated|default:0 }}
+                    </td>
+
+                    <td class="red">
+                        {{ products_failed|default:0 }}
+                    </td>
+
+                </tr>
+
+
+                <tr>
+
+                    <td>
+                        Variants
+                    </td>
+
+                    <td>
+                        {{ variants_created|default:0 }}
+                    </td>
+
+                    <td>
+                        {{ variants_updated|default:0 }}
+                    </td>
+
+                    <td class="red">
+                        {{ variants_failed|default:0 }}
+                    </td>
+
+                </tr>
+
+
+                <tr>
+
+                    <td>
+                        Product Images
+                    </td>
+
+                    <td>
+                        {{ product_images_created|default:0 }}
+                    </td>
+
+                    <td>
+                        -
+                    </td>
+
+                    <td class="red">
+                        {{ product_images_failed|default:0 }}
+                    </td>
+
+                </tr>
+
+
+                <tr>
+
+                    <td>
+                        Variant Images
+                    </td>
+
+                    <td>
+                        {{ variant_images_created|default:0 }}
+                    </td>
+
+                    <td>
+                        -
+                    </td>
+
+                    <td class="red">
+                        {{ variant_images_failed|default:0 }}
+                    </td>
+
+                </tr>
+
+
+                <tr>
+
+                    <td>
+                        Inventory
+                    </td>
+
+                    <td>
+                        {{ inventory_processed|default:0 }}
+                    </td>
+
+                    <td>
+                        -
+                    </td>
+
+                    <td>
+                        {{ inventory_failed|default:0 }}
+                    </td>
+
+                </tr>
+
+
+            </tbody>
+
+        </table>
+
+
+        {% if errors %}
+
+            <div class="error-box">
+
+                <h3>
+                    Error
+                </h3>
+
+                <ul>
+
+                    {% for error in errors %}
+
+                        <li>
+
+                            {% if error.sheet %}
+                                {{ error.sheet }}
+                            {% endif %}
+
+                            {% if error.row_number %}
+                                — Row {{ error.row_number }}
+                            {% endif %}
+
+                            —
+
+                            {{ error.error }}
+
+                        </li>
+
+                    {% endfor %}
+
+                </ul>
+
+            </div>
+
+        {% endif %}
+
+
+        <div class="actions">
+
+
+            {% if error_report_url %}
+
+                <a
+                    href="{{ error_report_url }}"
+                    class="btn btn-primary"
+                >
+                    Download Error Report
+                </a>
+
+            {% endif %}
+
+
+            <a
+                href="{% url 'Ecom:bulk_upload_home' %}"
+                class="btn btn-secondary"
+            >
+                Back to Bulk Upload
+            </a>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

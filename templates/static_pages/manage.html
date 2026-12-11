@@ -1,0 +1,1342 @@
+{% extends 'includes/sidebar.html' %}
+{% load static %}
+
+{% block title %}Static Pages{% endblock %}
+
+{% block content %}
+
+<style>
+/* ============================================================
+   ROOT VARIABLES
+   ============================================================ */
+:root {
+    --primary: #5c121f;
+    --gold: #C9A84C;
+    --bg: #f5f0eb;
+    --white: #ffffff;
+    --border: #e8e4e0;
+    --text: #1d1d1d;
+    --text-light: #6d6d6d;
+    --text-muted: #888888;
+    --success: #2e9d57;
+    --danger: #d64045;
+    --shadow: 0 2px 10px rgba(0,0,0,0.06);
+    --radius: 10px;
+}
+
+/* ============================================================
+   WRAPPER
+   ============================================================ */
+.static-wrapper {
+    width: 100%;
+    background: var(--bg);
+    min-height: calc(100vh - 180px);
+    padding: 0;
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.static-header {
+    background: var(--primary);
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.static-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.static-header-icon {
+    width: 34px;
+    height: 34px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold);
+    font-size: 16px;
+}
+
+.static-header-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin: 0;
+}
+
+.static-header-title span {
+    color: var(--gold);
+}
+
+.static-header-sub {
+    color: rgba(255,255,255,0.7);
+    font-size: 11px;
+    margin: 0;
+}
+
+.static-header-right {
+    display: flex;
+    gap: 6px;
+}
+
+.static-header-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+}
+
+.static-header-btn-primary {
+    background: var(--gold);
+    color: var(--primary);
+}
+
+.static-header-btn-outline {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.15);
+}
+
+/* ============================================================
+   ALERTS
+   ============================================================ */
+.static-alert {
+    padding: 8px 14px;
+    margin: 0 10px 10px;
+    border-radius: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    background: var(--white);
+    border-left: 3px solid;
+    box-shadow: var(--shadow);
+}
+
+.static-alert-success { border-left-color: var(--success); color: var(--success); }
+.static-alert-error { border-left-color: var(--danger); color: var(--danger); }
+.static-alert-close { border: none; background: none; font-size: 18px; cursor: pointer; opacity: 0.5; }
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.page-layout {
+    display: flex;
+    gap: 12px;
+    padding: 0 10px;
+}
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+.page-sidebar {
+    flex: 0 0 200px;
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    position: sticky;
+    top: 12px;
+    height: fit-content;
+}
+
+.page-sidebar-header {
+    padding: 10px 14px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.page-sidebar-header i {
+    color: var(--gold);
+}
+
+.page-sidebar-list {
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.page-sidebar-btn {
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-align: left;
+    transition: 0.2s;
+}
+
+.page-sidebar-btn:hover {
+    background: var(--bg);
+    color: var(--text);
+}
+
+.page-sidebar-btn.active {
+    background: var(--primary);
+    color: #fff;
+}
+
+.page-sidebar-btn .btn-icon {
+    font-size: 14px;
+    width: 20px;
+    text-align: center;
+}
+
+.page-sidebar-btn .btn-badge {
+    background: var(--bg);
+    padding: 0 8px;
+    border-radius: 30px;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--text-muted);
+    line-height: 18px;
+    margin-left: auto;
+}
+
+.page-sidebar-btn.active .btn-badge {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+}
+
+/* ============================================================
+   CONTENT
+   ============================================================ */
+.page-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.page-panel {
+    display: none;
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.page-panel.active {
+    display: block;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.panel-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.panel-header-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    color: var(--primary);
+}
+
+.panel-header-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.panel-header-count {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.panel-header-count strong {
+    color: var(--primary);
+}
+
+.panel-body {
+    padding: 10px 14px;
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn-theme {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-theme-primary {
+    background: var(--primary);
+    color: #fff;
+}
+
+.btn-theme-secondary {
+    background: var(--white);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.btn-theme-edit {
+    background: #eff6ff;
+    color: #4a6cf7;
+}
+
+.btn-theme-delete {
+    background: #fde8e8;
+    color: #c0392b;
+}
+
+.btn-theme-sm {
+    padding: 3px 8px;
+    font-size: 10px;
+}
+
+/* ============================================================
+   SECTION CARDS
+   ============================================================ */
+.section-card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: var(--white);
+}
+
+.section-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.section-order {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.section-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.section-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.section-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.section-badge {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 30px;
+    font-size: 8px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.section-badge-active {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.section-badge-inactive {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+.section-image-content {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+    align-items: flex-start;
+}
+
+.section-image-wrapper {
+    flex: 0 0 100px;
+    max-width: 100px;
+}
+
+.section-image-wrapper img {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+}
+
+.section-image-wrapper .no-image {
+    width: 100px;
+    height: 70px;
+    background: var(--bg);
+    border-radius: 6px;
+    border: 2px dashed var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    font-size: 20px;
+}
+
+.section-content-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.section-content-text .section-content {
+    color: var(--text-light);
+    line-height: 1.6;
+    font-size: 12px;
+    margin: 0;
+}
+
+.section-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+/* ============================================================
+   EMPTY STATE
+   ============================================================ */
+.empty-state {
+    text-align: center;
+    padding: 24px 16px;
+    background: var(--bg);
+    border-radius: 6px;
+    border: 2px dashed var(--border);
+}
+
+.empty-state-icon {
+    font-size: 30px;
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: 6px;
+}
+
+.empty-state-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.empty-state-text {
+    color: var(--text-muted);
+    font-size: 12px;
+    margin: 2px 0 10px;
+}
+
+/* ============================================================
+   MODALS
+   ============================================================ */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+    padding: 16px;
+}
+
+.modal-overlay.show {
+    display: flex;
+}
+
+.modal-box {
+    width: 100%;
+    max-width: 400px;
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    max-height: 80vh;
+    overflow: hidden;
+}
+
+.modal-header {
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg);
+}
+
+.modal-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.modal-title i {
+    color: var(--gold);
+    margin-right: 4px;
+}
+
+.modal-subtitle {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.modal-close {
+    width: 26px;
+    height: 26px;
+    border: none;
+    background: var(--white);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+}
+
+.modal-body {
+    padding: 10px 14px;
+    overflow-y: auto;
+    max-height: 45vh;
+}
+
+.modal-footer {
+    padding: 8px 14px 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    background: var(--bg);
+}
+
+/* ============================================================
+   FORM
+   ============================================================ */
+.form-group {
+    margin-bottom: 8px;
+}
+
+.form-group:last-child {
+    margin-bottom: 0;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.form-label .required {
+    color: var(--danger);
+}
+
+.form-control {
+    width: 100%;
+    padding: 6px 10px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    font-size: 12px;
+    background: var(--white);
+    outline: none;
+    box-sizing: border-box;
+}
+
+.form-control:focus {
+    border-color: var(--primary);
+}
+
+.form-textarea {
+    min-height: 60px;
+    resize: vertical;
+}
+
+.form-help {
+    display: block;
+    margin-top: 2px;
+    font-size: 9px;
+    color: var(--text-muted);
+}
+
+.form-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.form-checkbox input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--primary);
+}
+
+/* ============================================================
+   DELETE MODAL
+   ============================================================ */
+.delete-modal {
+    max-width: 340px;
+}
+
+.delete-content {
+    text-align: center;
+    padding: 16px 14px;
+}
+
+.delete-icon {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 8px;
+    border-radius: 50%;
+    background: #fde8e8;
+    color: var(--danger);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.delete-title {
+    margin: 0 0 2px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.delete-text {
+    color: var(--text-light);
+    font-size: 12px;
+}
+
+.delete-name {
+    display: block;
+    margin: 4px 0;
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.delete-warning {
+    color: var(--danger);
+    font-size: 11px;
+}
+
+/* ============================================================
+   RESPONSIVE - PERFECT
+   ============================================================ */
+
+/* Desktop */
+@media (min-width: 769px) {
+    .page-sidebar {
+        display: block !important;
+    }
+}
+
+/* Tablet */
+@media (max-width: 992px) {
+    .page-sidebar {
+        flex: 0 0 170px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+    .static-header {
+        padding: 10px 12px;
+    }
+    .static-header-title {
+        font-size: 16px;
+    }
+    .static-header-sub {
+        display: none;
+    }
+    .static-header-right {
+        width: 100%;
+    }
+    .static-header-right .static-header-btn {
+        flex: 1;
+        justify-content: center;
+        font-size: 11px;
+        padding: 6px 10px;
+    }
+
+    .static-alert {
+        margin: 0 8px 8px;
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    .page-layout {
+        flex-direction: column;
+        padding: 0 8px;
+        gap: 10px;
+    }
+
+    .page-sidebar {
+        flex: auto;
+        width: 100%;
+        position: static;
+        border-radius: 8px;
+    }
+
+    .page-sidebar-header {
+        display: flex;
+        padding: 8px 12px;
+        font-size: 11px;
+    }
+
+    .page-sidebar-list {
+        flex-direction: column;
+        padding: 4px 6px;
+        gap: 3px;
+    }
+
+    .page-sidebar-btn {
+        padding: 8px 12px;
+        font-size: 13px;
+        gap: 10px;
+    }
+
+    .page-sidebar-btn .btn-icon {
+        font-size: 15px;
+        width: 22px;
+    }
+
+    .page-sidebar-btn .btn-badge {
+        font-size: 10px;
+        padding: 0 10px;
+        line-height: 20px;
+    }
+
+    .panel-header {
+        padding: 8px 12px;
+    }
+    .panel-body {
+        padding: 8px 12px;
+    }
+    .panel-header-title {
+        font-size: 15px;
+    }
+
+    /* SECTION CARDS - CONTENT STARTS FROM TOP */
+    .section-card {
+        padding: 10px 12px;
+        text-align: left;
+    }
+
+    .section-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .section-order {
+        margin: 0 0 4px 0;
+    }
+
+    .section-title-row {
+        justify-content: flex-start;
+    }
+
+    .section-title {
+        font-size: 14px;
+        text-align: left;
+    }
+
+    .section-image-content {
+        flex-direction: column;
+        align-items: flex-start;
+        width: 100%;
+    }
+
+    .section-image-wrapper {
+        flex: 0 0 auto;
+        max-width: 100%;
+        width: 100%;
+        text-align: center;
+    }
+
+    .section-image-wrapper img {
+        width: 100%;
+        height: auto;
+        max-height: 180px;
+        object-fit: contain;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+    }
+
+    .section-image-wrapper .no-image {
+        width: 100%;
+        height: 100px;
+        font-size: 28px;
+    }
+
+    .section-content-text {
+        width: 100%;
+        text-align: left;
+    }
+
+    .section-content-text .section-content {
+        font-size: 13px;
+        text-align: left;
+        line-height: 1.7;
+    }
+
+    .section-actions {
+        width: 100%;
+        justify-content: flex-start;
+        margin-top: 6px;
+        gap: 6px;
+    }
+
+    .section-actions .btn-theme {
+        flex: 0 1 auto;
+        justify-content: center;
+        font-size: 11px;
+        padding: 5px 12px;
+    }
+
+    .modal-box {
+        max-width: 95%;
+    }
+    .modal-footer {
+        flex-direction: column-reverse;
+    }
+    .modal-footer .btn-theme {
+        width: 100%;
+        justify-content: center;
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+}
+
+/* Mobile Small */
+@media (max-width: 480px) {
+    .static-header {
+        padding: 8px 8px;
+    }
+    .static-header-title {
+        font-size: 14px;
+    }
+    .static-header-icon {
+        width: 28px;
+        height: 28px;
+        font-size: 12px;
+    }
+
+    .page-layout {
+        padding: 0 4px;
+    }
+
+    .page-sidebar-btn {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+    .page-sidebar-btn .btn-icon {
+        font-size: 13px;
+        width: 20px;
+    }
+
+    .panel-header-title {
+        font-size: 14px;
+    }
+
+    .section-title {
+        font-size: 13px;
+    }
+    .section-content-text .section-content {
+        font-size: 12px;
+    }
+    .section-image-wrapper img {
+        max-height: 140px;
+    }
+    .section-image-wrapper .no-image {
+        height: 80px;
+        font-size: 24px;
+    }
+    .section-actions .btn-theme {
+        font-size: 10px;
+        padding: 4px 10px;
+    }
+}
+</style>
+
+<!-- ============================================================
+   MAIN WRAPPER
+   ============================================================ -->
+<div class="static-wrapper">
+
+    <!-- ===== HEADER ===== -->
+    <div class="static-header">
+        <div class="static-header-left">
+            <div class="static-header-icon">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <div>
+                <h1 class="static-header-title">Static <span>Pages</span></h1>
+                <p class="static-header-sub">Manage your website pages and sections</p>
+            </div>
+        </div>
+        <div class="static-header-right">
+            <button type="button" class="static-header-btn static-header-btn-primary" onclick="openCreateModal()">
+                <i class="fas fa-plus"></i> Add
+            </button>
+            <button type="button" class="static-header-btn static-header-btn-outline" onclick="window.location.reload()">
+                <i class="fas fa-sync"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== ALERTS ===== -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="static-alert static-alert-{% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
+                <span>{{ message }}</span>
+                <button type="button" class="static-alert-close" onclick="this.parentElement.remove()">×</button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- ===== SIDEBAR + CONTENT ===== -->
+    <div class="page-layout">
+
+        <!-- ===== SIDEBAR ===== -->
+        <div class="page-sidebar">
+            <div class="page-sidebar-header">
+                <i class="fas fa-th-list"></i> Pages
+            </div>
+            <div class="page-sidebar-list">
+                {% for page_code, page_data in sections_by_page.items %}
+                    <button type="button" class="page-sidebar-btn {% if page_code == selected_page %}active{% endif %}" onclick="switchPage('{{ page_code }}')" id="sidebar-{{ page_code }}">
+                        <span class="btn-icon">
+                            {% if page_code == 'about' %}<i class="fas fa-info-circle"></i>
+                            {% elif page_code == 'terms' %}<i class="fas fa-file-contract"></i>
+                            {% elif page_code == 'privacy' %}<i class="fas fa-shield-alt"></i>
+                            {% elif page_code == 'shipping' %}<i class="fas fa-truck"></i>
+                            {% elif page_code == 'return_refund' %}<i class="fas fa-undo-alt"></i>{% endif %}
+                        </span>
+                        <span>{{ page_data.name }}</span>
+                        <span class="btn-badge">{{ page_data.count }}</span>
+                    </button>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- ===== CONTENT ===== -->
+        <div class="page-content">
+
+            {% for page_code, page_data in sections_by_page.items %}
+
+                <div class="page-panel {% if page_code == selected_page %}active{% endif %}" id="panel-{{ page_code }}">
+
+                    <!-- Panel Header -->
+                    <div class="panel-header">
+                        <div class="panel-header-left">
+                            <div class="panel-header-icon">
+                                {% if page_code == 'about' %}<i class="fas fa-info-circle"></i>
+                                {% elif page_code == 'terms' %}<i class="fas fa-file-contract"></i>
+                                {% elif page_code == 'privacy' %}<i class="fas fa-shield-alt"></i>
+                                {% elif page_code == 'shipping' %}<i class="fas fa-truck"></i>
+                                {% elif page_code == 'return_refund' %}<i class="fas fa-undo-alt"></i>{% endif %}
+                            </div>
+                            <div>
+                                <div class="panel-header-title">{{ page_data.name }}</div>
+                                <div class="panel-header-count"><strong>{{ page_data.count }}</strong> section{{ page_data.count|pluralize }}</div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-theme btn-theme-primary" onclick="openCreateModalForPage('{{ page_code }}')">
+                            <i class="fas fa-plus"></i> Add Section
+                        </button>
+                    </div>
+
+                    <!-- Panel Body -->
+                    <div class="panel-body">
+
+                        {% if page_data.sections %}
+
+                            {% for section in page_data.sections %}
+
+                                <div class="section-card">
+                                    <div class="section-row">
+
+                                        <div class="section-order">{{ section.order }}</div>
+
+                                        <div class="section-main">
+                                            <div class="section-title-row">
+                                                <h3 class="section-title">{{ section.section_title }}</h3>
+                                                {% if section.is_active %}
+                                                    <span class="section-badge section-badge-active"><i class="fas fa-check-circle"></i> Active</span>
+                                                {% else %}
+                                                    <span class="section-badge section-badge-inactive"><i class="fas fa-circle"></i> Inactive</span>
+                                                {% endif %}
+                                            </div>
+
+                                            <div class="section-image-content">
+                                                <div class="section-image-wrapper">
+                                                    {% if section.image %}
+                                                        <img src="{{ section.image.url }}" alt="{{ section.section_title }}">
+                                                    {% else %}
+                                                        <div class="no-image">
+                                                            <i class="fas fa-image"></i>
+                                                        </div>
+                                                    {% endif %}
+                                                </div>
+                                                <div class="section-content-text">
+                                                    <div class="section-content">
+                                                        {% if section.section_content %}
+                                                            {{ section.section_content }}
+                                                        {% else %}
+                                                            <em style="color:var(--text-muted);">No content provided.</em>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="section-actions">
+                                            <button type="button" class="btn-theme btn-theme-edit btn-theme-sm" onclick="openEditModal(
+                                                '{{ section.id }}',
+                                                '{{ section.page }}',
+                                                '{{ section.section_title|escapejs }}',
+                                                '{{ section.section_content|default_if_none:""|escapejs }}',
+                                                '{{ section.order }}',
+                                                {{ section.is_active|yesno:"true,false" }}
+                                            )">
+                                                <i class="fas fa-pen"></i>
+                                            </button>
+                                            <button type="button" class="btn-theme btn-theme-delete btn-theme-sm" onclick="openDeleteModal(
+                                                '{{ section.id }}',
+                                                '{{ section.section_title|escapejs }}'
+                                            )">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <div class="empty-state">
+                                <span class="empty-state-icon"><i class="fas fa-file-alt"></i></span>
+                                <div class="empty-state-title">No sections yet</div>
+                                <p class="empty-state-text">Start adding content to this page.</p>
+                                <button type="button" class="btn-theme btn-theme-primary" onclick="openCreateModalForPage('{{ page_code }}')">
+                                    <i class="fas fa-plus"></i> Add First Section
+                                </button>
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+                </div>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+</div>
+
+<!-- ============================================================
+   CREATE / UPDATE MODAL
+   ============================================================ -->
+<div id="sectionModal" class="modal-overlay" onclick="closeModalOnOverlay(event, 'sectionModal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <form method="POST" enctype="multipart/form-data" id="sectionForm">
+            {% csrf_token %}
+            <input type="hidden" name="action" id="formAction" value="create">
+            <input type="hidden" name="section_id" id="formSectionId">
+
+            <div class="modal-header">
+                <div>
+                    <h2 class="modal-title" id="sectionModalTitle"><i class="fas fa-pen"></i> Add Section</h2>
+                    <p class="modal-subtitle">Create a new page section</p>
+                </div>
+                <button type="button" class="modal-close" onclick="closeModal('sectionModal')">×</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="modal-body-scroll">
+                    <div class="form-group">
+                        <label class="form-label">Page <span class="required">*</span></label>
+                        <select name="page" id="formPage" class="form-control" required>
+                            {% for page_code, page_name in page_choices %}
+                                <option value="{{ page_code }}">{{ page_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Title <span class="required">*</span></label>
+                        <input type="text" name="section_title" id="formSectionTitle" class="form-control" placeholder="Section title" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Content</label>
+                        <textarea name="section_content" id="formSectionContent" class="form-control form-textarea" placeholder="Write content..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Image</label>
+                        <input type="file" name="image" id="formImage" class="form-control" accept="image/*">
+                        <span class="form-help">Optional. Leave empty to keep existing.</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Order <span class="required">*</span></label>
+                        <input type="number" name="order" id="formOrder" class="form-control" min="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-checkbox">
+                            <input type="checkbox" name="is_active" id="formIsActive" checked>
+                            <span>Active</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-theme btn-theme-secondary" onclick="closeModal('sectionModal')">Cancel</button>
+                <button type="submit" class="btn-theme btn-theme-primary" id="formSubmitButton">Create</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ============================================================
+   DELETE MODAL
+   ============================================================ -->
+<div id="deleteModal" class="modal-overlay" onclick="closeModalOnOverlay(event, 'deleteModal')">
+    <div class="modal-box delete-modal" onclick="event.stopPropagation()">
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete">
+            <input type="hidden" name="section_id" id="deleteSectionId">
+
+            <div class="delete-content">
+                <div class="delete-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                <h2 class="delete-title">Delete Section?</h2>
+                <div class="delete-text">
+                    Delete this section?
+                    <strong id="deleteSectionTitle" class="delete-name"></strong>
+                    <span class="delete-warning"><i class="fas fa-exclamation-circle"></i> Cannot be undone</span>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-theme btn-theme-secondary" onclick="closeModal('deleteModal')">Cancel</button>
+                <button type="submit" class="btn-theme btn-theme-delete"><i class="fas fa-trash-alt"></i> Delete</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ============================================================
+   JAVASCRIPT
+   ============================================================ -->
+<script>
+
+function switchPage(pageCode) {
+    document.querySelectorAll('.page-sidebar-btn').forEach(function(btn) {
+        btn.classList.remove('active');
+    });
+    var sidebarBtn = document.getElementById('sidebar-' + pageCode);
+    if (sidebarBtn) sidebarBtn.classList.add('active');
+
+    document.querySelectorAll('.page-panel').forEach(function(panel) {
+        panel.classList.remove('active');
+    });
+    var panel = document.getElementById('panel-' + pageCode);
+    if (panel) panel.classList.add('active');
+}
+
+function openCreateModal() {
+    var activePanel = document.querySelector('.page-panel.active');
+    if (!activePanel) {
+        var firstBtn = document.querySelector('.page-sidebar-btn');
+        if (firstBtn) {
+            var pageCode = firstBtn.id.replace('sidebar-', '');
+            openCreateModalForPage(pageCode);
+        }
+        return;
+    }
+    var pageCode = activePanel.id.replace('panel-', '');
+    openCreateModalForPage(pageCode);
+}
+
+function openCreateModalForPage(pageCode) {
+    document.getElementById('formAction').value = 'create';
+    document.getElementById('formSectionId').value = '';
+    document.getElementById('formPage').value = pageCode;
+
+    var panel = document.getElementById('panel-' + pageCode);
+    var nextOrder = 1;
+    if (panel) {
+        var orders = panel.querySelectorAll('.section-order');
+        var highest = 0;
+        orders.forEach(function(el) {
+            var val = parseInt(el.textContent.trim());
+            if (!isNaN(val) && val > highest) highest = val;
+        });
+        nextOrder = highest + 1;
+    }
+
+    document.getElementById('formOrder').value = nextOrder;
+    document.getElementById('formIsActive').checked = true;
+    document.getElementById('formSectionTitle').value = '';
+    document.getElementById('formSectionContent').value = '';
+    document.getElementById('formImage').value = '';
+    document.getElementById('sectionModalTitle').innerHTML = '<i class="fas fa-pen"></i> Add Section';
+    document.getElementById('formSubmitButton').textContent = 'Create';
+    openModal('sectionModal');
+}
+
+function openEditModal(id, page, title, content, order, isActive) {
+    document.getElementById('formAction').value = 'update';
+    document.getElementById('formSectionId').value = id;
+    document.getElementById('formPage').value = page;
+    document.getElementById('formSectionTitle').value = title;
+    document.getElementById('formSectionContent').value = content;
+    document.getElementById('formOrder').value = order;
+    document.getElementById('formIsActive').checked = isActive;
+    document.getElementById('formImage').value = '';
+    document.getElementById('sectionModalTitle').innerHTML = '<i class="fas fa-pen"></i> Edit Section';
+    document.getElementById('formSubmitButton').textContent = 'Update';
+    openModal('sectionModal');
+}
+
+function openDeleteModal(id, title) {
+    document.getElementById('deleteSectionId').value = id;
+    document.getElementById('deleteSectionTitle').textContent = title;
+    openModal('deleteModal');
+}
+
+function openModal(id) {
+    document.getElementById(id).classList.add('show');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove('show');
+    document.body.style.overflow = '';
+}
+
+function closeModalOnOverlay(event, id) {
+    if (event.target === event.currentTarget) {
+        closeModal(id);
+    }
+}
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay.show').forEach(function(m) {
+            m.classList.remove('show');
+        });
+        document.body.style.overflow = '';
+    }
+});
+
+{% if show_form_modal %}
+document.addEventListener('DOMContentLoaded', function() {
+    {% if form_action == 'update' %}
+        document.getElementById('sectionModalTitle').innerHTML = '<i class="fas fa-pen"></i> Edit Section';
+        document.getElementById('formSubmitButton').textContent = 'Update';
+        document.getElementById('formAction').value = 'update';
+        document.getElementById('formSectionId').value = '{{ form_section_id }}';
+    {% else %}
+        document.getElementById('sectionModalTitle').innerHTML = '<i class="fas fa-pen"></i> Add Section';
+        document.getElementById('formSubmitButton').textContent = 'Create';
+        document.getElementById('formAction').value = 'create';
+    {% endif %}
+    openModal('sectionModal');
+});
+{% endif %}
+
+document.addEventListener('DOMContentLoaded', function() {
+    var selectedPage = '{{ selected_page }}';
+    if (selectedPage) {
+        var btn = document.getElementById('sidebar-' + selectedPage);
+        if (btn) btn.classList.add('active');
+        var panel = document.getElementById('panel-' + selectedPage);
+        if (panel) panel.classList.add('active');
+    } else {
+        var firstBtn = document.querySelector('.page-sidebar-btn');
+        if (firstBtn) {
+            var code = firstBtn.id.replace('sidebar-', '');
+            switchPage(code);
+        }
+    }
+});
+
+</script>
+
+{% endblock %}
