@@ -4214,14 +4214,7 @@ def checkout_view(request):
         # Validate payment amount before contacting Razorpay
         payment_amount = int(total_after_coupon * Decimal('100'))
 
-        print("========== CHECKOUT DIAGNOSTICS ==========")
-        print("Subtotal:", subtotal_with_offers)
-        print("Coupon discount:", cart.discount_amount)
-        print("Final total:", total_after_coupon)
-        print("Amount in paise:", payment_amount)
-        print("Currency: INR")
-        print("==========================================")
-
+        
         if payment_amount < 100:
             messages.error(
                 request,
