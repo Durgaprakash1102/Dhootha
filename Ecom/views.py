@@ -20,6 +20,16 @@ from .utils import *
 from .models import Coupon, Offer
 from django.utils import timezone
 
+import razorpay
+from django.conf import settings
+
+razorpay_client = razorpay.Client(
+    auth=(
+        settings.RAZORPAY_KEY_ID,
+        settings.RAZORPAY_KEY_SECRET
+    )
+)
+
 def get_active_coupons(limit=4):
     """Get active coupons for homepage display"""
     now = timezone.now()
@@ -2266,36 +2276,41 @@ def product_delete_view(request, product_id):
 @login_required
 def low_stock_alert_view(request):
     """View all products with low stock"""
-    # Remove is_active filter for out-of-stock products
+
+    # Out of stock products
     out_of_stock_products = Product.objects.filter(
         stock_quantity=0
     ).order_by('name')
-    
+
     out_of_stock_variants = ProductVariant.objects.filter(
         stock_quantity=0
     ).select_related('product')
-    
-    # Keep is_active for low stock products (since low stock implies active)
+
+    # Low stock products
     low_stock_products = Product.objects.filter(
         is_active=True,
-        stock_quantity__lte=models.F('low_stock_threshold'),
+        stock_quantity__lte=F('low_stock_threshold'),
         stock_quantity__gt=0
     ).order_by('stock_quantity')
-    
+
     low_stock_variants = ProductVariant.objects.filter(
         is_active=True,
-        stock_quantity__lte=models.F('low_stock_threshold'),
+        stock_quantity__lte=F('low_stock_threshold'),
         stock_quantity__gt=0
     ).select_related('product')
-    
+
     context = {
         'low_stock_products': low_stock_products,
         'out_of_stock_products': out_of_stock_products,
         'low_stock_variants': low_stock_variants,
         'out_of_stock_variants': out_of_stock_variants,
     }
-    return render(request, 'Ecom/admin/low_stock_alerts.html', context)
-# ==================== RECENTLY VIEWED ====================
+
+    return render(
+        request,
+        'Ecom/admin/low_stock_alerts.html',
+        context
+    )
 
 @login_required
 def recently_viewed_view(request):
@@ -4012,14 +4027,15 @@ def move_to_cart(request, item_id):
 # CHECKOUT & PAYMENT VIEWS WITH TRANSACTIONS
 # ============================================
 
+
 @login_required
 def checkout_view(request):
     cart = get_or_create_cart(request)
-    
+
     if cart.total_items == 0:
         messages.warning(request, 'Your cart is empty!')
         return redirect('Ecom:cart')
-    
+
     # Calculate totals with offers
     subtotal_without_offers = Decimal('0')
     subtotal_with_offers = Decimal('0')
@@ -4029,63 +4045,56 @@ def checkout_view(request):
     applied_offer = None
     applied_offer_name = None
     best_offer_discount = Decimal('0')
-    
+
     for item in cart.items.all():
         if item.product:
             original_price = Decimal(str(item.original_price))
             product_discounted_price = Decimal(str(item.price))
             product_discount_amount = original_price - product_discounted_price
-            
-            # ============================================
-            # PASS THE VARIANT TO calculate_offer_discount
-            # ============================================
+
             final_price, offer_name, offer_discount = calculate_offer_discount(
-                item.product, 
+                item.product,
                 product_discounted_price,
-                variant=item.variant  # Pass the variant if it exists
+                variant=item.variant
             )
-            
+
             # Track the best offer applied
             if offer_discount > 0 and offer_name and offer_name != "Product Discount":
-                try:
-                    offer_obj = Offer.objects.filter(
-                        name=offer_name,
-                        is_active=True,
-                        valid_from__lte=timezone.now(),
-                        valid_to__gte=timezone.now()
-                    ).first()
-                    if offer_obj:
-                        applied_offer = offer_obj
-                        applied_offer_name = offer_name
-                        if offer_discount > best_offer_discount:
-                            best_offer_discount = offer_discount
-                except Offer.DoesNotExist:
-                    pass
-            
+                offer_obj = Offer.objects.filter(
+                    name=offer_name,
+                    is_active=True,
+                    valid_from__lte=timezone.now(),
+                    valid_to__gte=timezone.now()
+                ).first()
+
+                if offer_obj:
+                    applied_offer = offer_obj
+                    applied_offer_name = offer_name
+
+                    if offer_discount > best_offer_discount:
+                        best_offer_discount = offer_discount
+
             # Determine which discount is applied
             has_product_discount = product_discount_amount > 0
-            has_offer = offer_name is not None and offer_name != "Product Discount"
-            
-            # ============================================
-            # FIX: Ensure offer discount is correctly applied
-            # ============================================
+            has_offer = (
+                offer_name is not None
+                and offer_name != "Product Discount"
+            )
+
             if has_offer and has_product_discount:
-                # Both exist - verify which one is actually applied
                 product_final_price = original_price - product_discount_amount
                 offer_final_price = original_price - offer_discount
-                
+
                 if offer_final_price < product_final_price:
-                    # Offer is better - it should be applied
                     final_price = offer_final_price
                     has_product_discount = False
                 else:
-                    # Product discount is better - it should be applied
                     final_price = product_final_price
                     has_offer = False
-            
+
             # Calculate actual savings
             actual_savings = original_price - final_price
-            
+
             items_data.append({
                 'item': item,
                 'original_price': original_price,
@@ -4093,148 +4102,255 @@ def checkout_view(request):
                 'final_price': final_price,
                 'offer_name': offer_name if has_offer else None,
                 'offer_discount': offer_discount if has_offer else Decimal('0'),
-                'product_discount_amount': product_discount_amount if has_product_discount else Decimal('0'),
+                'product_discount_amount': (
+                    product_discount_amount if has_product_discount else Decimal('0')
+                ),
                 'has_product_discount': has_product_discount,
                 'has_offer': has_offer,
                 'actual_savings': actual_savings,
                 'item_total': final_price * Decimal(str(item.quantity)),
             })
-            
-            subtotal_without_offers += original_price * Decimal(str(item.quantity))
-            subtotal_with_offers += final_price * Decimal(str(item.quantity))
-            
+
+            subtotal_without_offers += (
+                original_price * Decimal(str(item.quantity))
+            )
+
+            subtotal_with_offers += (
+                final_price * Decimal(str(item.quantity))
+            )
+
             if has_offer:
-                total_offer_savings += offer_discount * Decimal(str(item.quantity))
+                total_offer_savings += (
+                    offer_discount * Decimal(str(item.quantity))
+                )
             elif has_product_discount:
-                total_product_discount += product_discount_amount * Decimal(str(item.quantity))
+                total_product_discount += (
+                    product_discount_amount * Decimal(str(item.quantity))
+                )
+
         else:
             # Fallback for items without product
+            item_price = Decimal(str(item.price))
+
             items_data.append({
                 'item': item,
-                'original_price': Decimal(str(item.price)),
-                'product_discounted_price': Decimal(str(item.price)),
-                'final_price': Decimal(str(item.price)),
+                'original_price': item_price,
+                'product_discounted_price': item_price,
+                'final_price': item_price,
                 'offer_name': None,
                 'offer_discount': Decimal('0'),
                 'product_discount_amount': Decimal('0'),
                 'has_product_discount': False,
                 'has_offer': False,
                 'actual_savings': Decimal('0'),
-                'item_total': Decimal(str(item.price)) * Decimal(str(item.quantity)),
+                'item_total': item_price * Decimal(str(item.quantity)),
             })
-            subtotal_without_offers += Decimal(str(item.price)) * Decimal(str(item.quantity))
-            subtotal_with_offers += Decimal(str(item.price)) * Decimal(str(item.quantity))
-    
-    total_after_coupon = subtotal_with_offers - Decimal(str(cart.discount_amount))
-    
+
+            subtotal_without_offers += (
+                item_price * Decimal(str(item.quantity))
+            )
+            subtotal_with_offers += (
+                item_price * Decimal(str(item.quantity))
+            )
+
+    # Calculate final amount after coupon
+    total_after_coupon = (
+        subtotal_with_offers - Decimal(str(cart.discount_amount))
+    )
+
     # Get user's addresses
-    addresses = request.user.addresses.filter(is_active=True) if hasattr(request.user, 'addresses') else []
-    
+    addresses = (
+        request.user.addresses.filter(is_active=True)
+        if hasattr(request.user, 'addresses')
+        else []
+    )
+
     if request.method == 'POST':
+
         address_id = request.POST.get('address_id')
         new_address = request.POST.get('new_address')
-        
+
         # Determine shipping address
         if address_id:
             try:
-                address = Address.objects.get(id=address_id, user=request.user)
-                shipping_address = f"{address.full_name}\n{address.address_line1}\n{address.address_line2}\n{address.city}, {address.state} - {address.pincode}\n{address.country}\nPhone: {address.phone}"
+                address = Address.objects.get(
+                    id=address_id,
+                    user=request.user
+                )
+
+                shipping_address = (
+                    f"{address.full_name}\n"
+                    f"{address.address_line1}\n"
+                    f"{address.address_line2}\n"
+                    f"{address.city}, {address.state} - {address.pincode}\n"
+                    f"{address.country}\n"
+                    f"Phone: {address.phone}"
+                )
+
             except Address.DoesNotExist:
-                messages.error(request, 'Selected address not found!')
+                messages.error(
+                    request,
+                    'Selected address not found!'
+                )
                 return redirect('Ecom:checkout')
+
         elif new_address:
             shipping_address = new_address
+
         else:
-            messages.error(request, 'Please select or enter an address.')
-            return redirect('Ecom:checkout')
-        
-        billing_address = request.POST.get('billing_address', shipping_address)
-        notes = request.POST.get('notes', '')
-        
-        with db_transaction.atomic():
-            razorpay_order = razorpay_client.order.create({
-                'amount': int(total_after_coupon * 100),
-                'currency': 'INR',
-                'payment_capture': '1',
-                'notes': {
-                    'user_email': request.user.email,
-                    'order_type': 'ecommerce'
-                }
-            })
-            
-            # Create order with complete discount breakdown
-            order = Order.objects.create(
-                user=request.user,
-                razorpay_order_id=razorpay_order['id'],
-                subtotal=subtotal_without_offers,
-                product_discount_total=total_product_discount,
-                offer_discount=total_offer_savings,
-                coupon_discount=Decimal(str(cart.discount_amount)),
-                coupon=cart.coupon,
-                offer=applied_offer,
-                total_amount=total_after_coupon,
-                shipping_address=shipping_address,
-                billing_address=billing_address or shipping_address,
-                notes=notes,
-                status='pending',
-                payment_status='pending'
+            messages.error(
+                request,
+                'Please select or enter an address.'
             )
-            
-            # Create order items with complete discount breakdown
-            for item_data in items_data:
-                item = item_data['item']
-                
-                # Find the offer object for this item
-                offer_obj = None
-                if item_data['offer_name'] and item_data['offer_name'] != "Product Discount":
-                    try:
+            return redirect('Ecom:checkout')
+
+        billing_address = request.POST.get(
+            'billing_address',
+            shipping_address
+        )
+
+        notes = request.POST.get('notes', '')
+
+        # Validate payment amount before contacting Razorpay
+        payment_amount = int(total_after_coupon * Decimal('100'))
+
+        print("========== CHECKOUT DIAGNOSTICS ==========")
+        print("Subtotal:", subtotal_with_offers)
+        print("Coupon discount:", cart.discount_amount)
+        print("Final total:", total_after_coupon)
+        print("Amount in paise:", payment_amount)
+        print("Currency: INR")
+        print("==========================================")
+
+        if payment_amount < 100:
+            messages.error(
+                request,
+                'Your order total must be at least ₹1. Please review your cart and coupon.'
+            )
+            return redirect('Ecom:checkout')
+
+        try:
+            with db_transaction.atomic():
+
+                # Create Razorpay order
+                try:
+                    razorpay_order = razorpay_client.order.create({
+                        'amount': payment_amount,
+                        'currency': 'INR',
+                        'payment_capture': '1',
+                        'notes': {
+                            'order_type': 'ecommerce'
+                        }
+                    })
+
+                except Exception as exc:
+                    print("========== RAZORPAY ERROR ==========")
+                    print("Exception type:", type(exc).__name__)
+                    print("Exception message:", str(exc))
+                    print("Exception args:", repr(exc.args))
+                    print(
+                        "Exception details:",
+                        repr(getattr(exc, '__dict__', {}))
+                    )
+                    print("====================================")
+                    raise
+
+                # Create order with complete discount breakdown
+                order = Order.objects.create(
+                    user=request.user,
+                    razorpay_order_id=razorpay_order['id'],
+                    subtotal=subtotal_without_offers,
+                    product_discount_total=total_product_discount,
+                    offer_discount=total_offer_savings,
+                    coupon_discount=Decimal(str(cart.discount_amount)),
+                    coupon=cart.coupon,
+                    offer=applied_offer,
+                    total_amount=total_after_coupon,
+                    shipping_address=shipping_address,
+                    billing_address=billing_address or shipping_address,
+                    notes=notes,
+                    status='pending',
+                    payment_status='pending'
+                )
+
+                # Create order items with discount breakdown
+                for item_data in items_data:
+                    item = item_data['item']
+
+                    offer_obj = None
+
+                    if (
+                        item_data['offer_name']
+                        and item_data['offer_name'] != "Product Discount"
+                    ):
                         offer_obj = Offer.objects.filter(
                             name=item_data['offer_name'],
                             is_active=True,
                             valid_from__lte=timezone.now(),
                             valid_to__gte=timezone.now()
                         ).first()
-                    except Offer.DoesNotExist:
-                        pass
-                
-                OrderItem.objects.create(
+
+                    OrderItem.objects.create(
+                        order=order,
+                        product=item.product,
+                        variant=item.variant,
+                        product_name=item.item_name,
+                        sku=item.item_sku,
+                        quantity=item.quantity,
+                        original_price=item_data['original_price'],
+                        product_discounted_price=item_data['product_discounted_price'],
+                        offer_discounted_price=item_data['final_price'],
+                        final_price=item_data['final_price'],
+                        total=item_data['item_total'],
+                        product_discount=item_data['product_discount_amount'],
+                        offer_discount=item_data['offer_discount'],
+                        offer=offer_obj,
+                        offer_name=item_data['offer_name'] or '',
+                    )
+
+                # Create transaction record
+                Transaction.objects.create(
                     order=order,
-                    product=item.product,
-                    variant=item.variant,
-                    product_name=item.item_name,
-                    sku=item.item_sku,
-                    quantity=item.quantity,
-                    original_price=item_data['original_price'],
-                    product_discounted_price=item_data['product_discounted_price'],
-                    offer_discounted_price=item_data['final_price'],
-                    final_price=item_data['final_price'],
-                    total=item_data['item_total'],
-                    product_discount=item_data['product_discount_amount'],
-                    offer_discount=item_data['offer_discount'],
-                    offer=offer_obj,
-                    offer_name=item_data['offer_name'] or '',
+                    transaction_type='payment',
+                    razorpay_transaction_id=razorpay_order['id'],
+                    amount=total_after_coupon,
+                    status='pending',
+                    response_data=razorpay_order,
+                    notes='Payment initiated'
                 )
-            
-            Transaction.objects.create(
-                order=order,
-                transaction_type='payment',
-                razorpay_transaction_id=razorpay_order['id'],
-                amount=total_after_coupon,
-                status='pending',
-                response_data=razorpay_order,
-                notes='Payment initiated'
+
+                # Payment page context
+                context = {
+                    'order': order,
+                    'razorpay_key': settings.RAZORPAY_KEY_ID,
+                    'amount': payment_amount,
+                    'currency': 'INR',
+                }
+
+                return render(
+                    request,
+                    'Ecom/payment.html',
+                    context
+                )
+
+        except Exception:
+            # Log the full exception in server logs.
+            # Do not expose internal payment errors to customers.
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.exception(
+                "Checkout failed while creating or saving Razorpay order."
             )
-            
-            context = {
-                'order': order,
-                'razorpay_key': settings.RAZORPAY_KEY_ID,
-                'amount': int(total_after_coupon * 100),
-                'currency': 'INR',
-            }
-            return render(request, 'Ecom/payment.html', context)
+
+            messages.error(
+                request,
+                'We could not initiate your payment. Please try again later or contact support.'
+            )
+            return redirect('Ecom:checkout')
+
     else:
         form = CheckoutForm()
-    
+
     context = {
         'cart': cart,
         'cart_items': cart.items.all(),
@@ -4250,7 +4366,13 @@ def checkout_view(request):
         'total_items': cart.total_items,
         'form': form,
     }
-    return render(request, 'Ecom/checkout.html', context)
+
+    return render(
+        request,
+        'Ecom/checkout.html',
+        context
+    )
+
 
 from django.core.mail import send_mail, EmailMultiAlternatives
 from django.template.loader import render_to_string
